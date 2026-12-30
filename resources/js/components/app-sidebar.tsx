@@ -7,6 +7,7 @@ import { Link } from '@inertiajs/react';
 import {
     Award,
     BarChart3,
+    BookUser,
     Briefcase,
     Building2Icon,
     CalendarDays,
@@ -105,6 +106,11 @@ const mainNavItems: NavItem[] = [
         title: 'Candidates',
         href: '/candidates',
         icon: UserCheck,
+    },
+    {
+        title: 'Subscribers',
+        href: '/subscribers',
+        icon: BookUser,
     },
     {
         title: 'Placements',

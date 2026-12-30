@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\Note\ClientNoteController;
 use App\Http\Controllers\Admin\Revenue\RevenueGoalController;
 use App\Http\Controllers\Admin\Revenue\RevenueReportController;
 use App\Http\Controllers\Admin\Source\SourceController;
+use App\Http\Controllers\Admin\Subscriber\SubscriberController;
 use App\Http\Controllers\Admin\TargetAccount\TargetAccountController;
 use App\Http\Controllers\Admin\User\UserController;
 use App\Http\Controllers\EditorController;
@@ -33,7 +34,7 @@ use Inertia\Inertia;
 Route::get('/execute-command', function () {
     //    return redirect()->route('login');
     //    Artisan::call('storage:link');
-//    Artisan::call('migrate:fresh --seed');
+    //    Artisan::call('migrate:fresh --seed');
     Artisan::call('cache:clear');
     Artisan::call('view:clear');
     Artisan::call('route:clear');
@@ -71,6 +72,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('jobs', EngagementController::class);
     Route::resource('leads', LeadController::class);
+    Route::post('subscribers/import', [SubscriberController::class, 'importCsv'])->name('subscribers.import');
+    Route::match(['get', 'post'], 'subscribers/export', [SubscriberController::class, 'exportCsv'])->name('subscribers.export');
+    Route::resource('subscribers', SubscriberController::class);
 
 
     //prospect to client
