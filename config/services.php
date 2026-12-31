@@ -33,10 +33,11 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
-        // Shared secret for the website intake endpoints (routes/api.php)
-        'intake' => [
-            'secret' => env('INTAKE_SHARED_SECRET'),
-        ],
+    ],
+
+    // Shared secret for the website intake endpoints (routes/api.php)
+    'intake' => [
+        'secret' => env('INTAKE_SHARED_SECRET'),
     ],
 
 ];
