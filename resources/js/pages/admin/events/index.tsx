@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 type EventItem = {
     id: number;
+    type: string;
     title: string;
     start: string;
     color: string;
@@ -18,6 +19,7 @@ type EventItem = {
     entity_type: string;
     entity_id: number;
     description?: string;
+    meeting_link?: string | null;
 };
 
 type PageProps = {
@@ -27,6 +29,10 @@ type PageProps = {
         date: string;
     };
 };
+// Meetings have no page in Blueprint, so a click opens the call itself
+function openMeeting(link?: string | null) {
+    if (link) window.open(link, '_blank', 'noopener,noreferrer');
+}
 
 const breadcrumbs = [{ title: 'Business Timeline', href: '/events' }];
 
@@ -64,7 +70,12 @@ export default function Index() {
     };
 
     const handleEventClick = (info: any) => {
-        const { entity_type, entity_id } = info.event.extendedProps;
+        const { type, entity_type, entity_id, meeting_link } = info.event.extendedProps;
+
+      if (type === 'meeting') {
+         openMeeting(meeting_link);
+           return;
+       }
 
         let url = '#';
 
@@ -80,7 +91,7 @@ export default function Index() {
 
     // ================= EVENT UI =================
     const renderEvent = (info: any) => {
-        const { status } = info.event.extendedProps;
+        const { status, type } = info.event.extendedProps;
 
         return (
             <div
@@ -94,6 +105,7 @@ export default function Index() {
                     opacity: status === 'completed' ? 0.7 : 1,
                 }}
             >
+            {type === 'meeting' && info.timeText ? `${info.timeText} ` : ''}
                 {info.event.title}
             </div>
         );
@@ -187,7 +199,13 @@ function AgendaView({ events }: { events: EventItem[] }) {
                                 key={event.id}
                                 className="cursor-pointer rounded-lg border p-3"
                                 style={{ backgroundColor: event.color + '20' }}
-                                onClick={() => (window.location.href = `/${event.entity_type}/${event.entity_id}`)}
+                                onClick={() => {
+                                   if (event.type === 'meeting') {
+                                     openMeeting(event.meeting_link);
+                                       return;
+                                  }
+                                  window.location.href = `/${event.entity_type}/${event.entity_id}`;
+                                }}
                             >
                                 <div className="flex justify-between">
                                     <span className="text-sm font-medium">{event.title}</span>
@@ -201,7 +219,13 @@ function AgendaView({ events }: { events: EventItem[] }) {
                                     </span>
                                 </div>
 
-                                <p className="text-muted-foreground text-xs">{event.description}</p>
+                                {event.type === 'meeting' && (
+                                   <p className="text-xs font-medium">
+                                      {new Date(event.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                                        {event.meeting_link ? ' · Click to join' : ''}
+                                   </p>
+                               )}
+                             <p className="text-muted-foreground text-xs whitespace-pre-line">{event.description}</p>
                             </div>
                         ))}
                     </div>

@@ -12,6 +12,7 @@ class Event extends Model
         'entity_id',
         'title',
         'description',
+        'meeting_link',
         'start_at',
         'color',
         'status',

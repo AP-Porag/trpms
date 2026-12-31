@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Event;
 
 use App\Http\Controllers\Controller;
+use App\Utils\GlobalConstant;
 use Illuminate\Http\Request;
 
 class EventController extends Controller
@@ -46,7 +47,15 @@ class EventController extends Controller
 
         // ================= EVENTS =================
         $events = \App\Models\Event::query()
-            ->whereBetween('start_at', [$start, $end])
+            ->where(function ($query) use ($start, $end) {
+                $query->whereBetween('start_at', [$start, $end])
+                    // The calendar's next/prev buttons do not reload the page, so later
+                    // meetings must already be here to show up in the coming months.
+                    ->orWhere(function ($query) use ($start) {
+                        $query->where('type', GlobalConstant::EVENT_TYPE_MEETING)
+                            ->where('start_at', '>=', $start);
+                    });
+            })
             ->select([
                 'id',
                 'type',
@@ -54,6 +63,7 @@ class EventController extends Controller
                 'entity_id',
                 'title',
                 'description',
+                'meeting_link',
                 'start_at',
                 'color',
                 'status',
@@ -71,6 +81,7 @@ class EventController extends Controller
                     'entity_type' => $event->entity_type,
                     'entity_id' => $event->entity_id,
                     'description' => $event->description,
+                    'meeting_link' => $event->meeting_link,
                 ];
             });
 

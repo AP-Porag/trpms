@@ -78,6 +78,9 @@ class GlobalConstant
     // Job / Engagement
     const EVENT_TYPE_JOB_CREATED = 'job_created';
 
+    // Website booking
+    const EVENT_TYPE_MEETING = 'meeting';
+
 
     /*
     |--------------------------------------------------------------------------
@@ -101,6 +104,8 @@ class GlobalConstant
     const EVENT_ENTITY_INVOICE = 'invoice';
     const EVENT_ENTITY_AGREEMENT = 'agreement';
 
+    const EVENT_ENTITY_BOOKING = 'booking';
+
 
     /*
     |--------------------------------------------------------------------------
@@ -114,6 +119,8 @@ class GlobalConstant
     const EVENT_COLOR_AGREEMENT = '#8B5CF6'; // purple
     const EVENT_COLOR_REJECTED = '#6B7280';  // gray
     const EVENT_COLOR_JOB = '#F59E0B';       // yellow
+
+    const EVENT_COLOR_MEETING = '#DB2777';
 
 
     /*

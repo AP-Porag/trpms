@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\Event;
+use Carbon\Carbon;
 
 class IntakeController extends Controller
 {
@@ -104,5 +106,50 @@ class IntakeController extends Controller
         });
 
         return response()->json(['ok' => true, 'id' => $lead->id]);
+    }
+    /**
+     * Website booking => "meeting" Event on the Business Timeline
+     */
+    public function meeting(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'start_at' => ['required', 'date'],
+            // https only: the timeline opens this link when the event is clicked
+            'join_url' => ['nullable', 'string', 'url:https', 'max:2048'],
+            'description' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        // events.start_at holds UTC, so convert whatever offset was sent
+        $startAt = Carbon::parse($data['start_at'])->utc();
+        $joinUrl = $data['join_url'] ?? null;
+
+        // There is no bookings table here, so the ID comes from the booking itself. The same
+        // booking sent twice updates one event instead of breaking the unique index.
+        $event = Event::updateOrCreate(
+            [
+                'type' => GlobalConstant::EVENT_TYPE_MEETING,
+                'entity_type' => GlobalConstant::EVENT_ENTITY_BOOKING,
+                'entity_id' => $this->bookingId($joinUrl ?? $startAt->toIso8601String() . '|' . $data['title']),
+            ],
+            [
+                'title' => $data['title'],
+                'description' => $data['description'] ?? null,
+                'meeting_link' => $joinUrl,
+                'start_at' => $startAt,
+                'color' => GlobalConstant::EVENT_COLOR_MEETING,
+                'status' => GlobalConstant::EVENT_STATUS_UPCOMING,
+            ]
+        );
+
+        return response()->json(['ok' => true, 'id' => $event->id]);
+    }
+
+    /**
+     * 13 hex digits = 52 bits: fits the bigint column and stays exact in JavaScript.
+     */
+    private function bookingId(string $key): int
+    {
+        return (int) hexdec(substr(hash('sha256', $key), 0, 13));
     }
 }

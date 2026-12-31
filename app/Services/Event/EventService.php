@@ -22,6 +22,7 @@ class EventService
         $this->syncPlacementEvents();
         $this->syncInvoiceEvents();
         $this->syncAgreementEvents();
+        $this->completePastMeetings();
         \Log::info('Event Sync Completed');
     }
 
@@ -255,6 +256,21 @@ class EventService
                 );
             }
         }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MEETING EVENTS (created by IntakeController@meeting)
+    |--------------------------------------------------------------------------
+    */
+
+    private function completePastMeetings(): void
+    {
+        // One hour of slack, so a call is not crossed out while it is still running
+        Event::where('type', GlobalConstant::EVENT_TYPE_MEETING)
+            ->where('status', GlobalConstant::EVENT_STATUS_UPCOMING)
+            ->where('start_at', '<', now()->subHour())
+            ->update(['status' => GlobalConstant::EVENT_STATUS_COMPLETED]);
     }
 
     /*

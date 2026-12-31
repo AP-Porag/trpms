@@ -18,4 +18,5 @@ Route::middleware(['throttle:30,1', VerifyIntakeSecret::class])
     ->group(function () {
         Route::post('/subscriber', [IntakeController::class, 'subscriber'])->name('subscriber');
         Route::post('/lead', [IntakeController::class, 'lead'])->name('lead');
+        Route::post('/meeting', [IntakeController::class, 'meeting'])->name('meeting');
     });
